@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+
+<div class="container my-5">
+  <h2>All Reviews</h2>
+
+  <% reviews.forEach(r => { %>
+    <div class="card p-3 mb-3">
+      <strong><%= r.reviewer.name %></strong> 
+      → <%= r.reviewedUser.name %>
+      <p>⭐ <%= r.rating %></p>
+      <p><%= r.comment %></p>
+
+      <form action="/admin/reviews/delete/<%= r._id %>" method="POST">
+        <button class="btn btn-danger btn-sm">Delete</button>
+      </form>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('../partials/footer') %>

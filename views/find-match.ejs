@@ -1,0 +1,251 @@
+<%- include('partials/header') %>
+
+<div class="container my-5">
+  <div class="row">
+    <div class="col-lg-10 mx-auto">
+
+      <h2 class="mb-4 fw-bold">
+        <i class="bi bi-search-heart"></i> Find Your Perfect Skill Match
+      </h2>
+
+      <div class="alert alert-info mb-4">
+        <i class="bi bi-info-circle"></i>
+        You offer <strong><%= myProfile.skillOffered %></strong>
+        and want to learn <strong><%= myProfile.skillWanted %></strong>
+      </div>
+
+
+      <!--  PERFECT MATCHES -->
+      <% if (perfectMatches.length > 0) { %>
+
+        <h4 class="mt-4 mb-3 text-success">⭐ Perfect Matches</h4>
+
+        <div class="row g-4">
+          <% perfectMatches.forEach(match => { %>
+
+            <div class="col-md-6">
+              <div class="card h-100 shadow-sm border-0">
+                <div class="card-body p-4">
+
+                  <!-- HEADER -->
+                  <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                      <h5 class="fw-bold mb-1"><%= match.user.name %></h5>
+                      <small class="text-muted">
+                        <i class="bi bi-envelope"></i> <%= match.user.email %>
+                      </small>
+                    </div>
+
+                    <% if(match.avgRating >= 4){ %>
+                      <span class="badge bg-warning text-dark">🏆 Top Rated</span>
+                    <% } else { %>
+                      <span class="badge bg-success">Perfect Match</span>
+                    <% } %>
+                  </div>
+
+                  <!-- SKILLS -->
+                  <div class="mb-3">
+                    <p><strong>Offers:</strong> 
+                      <span class="text-success"><%= match.profile.skillOffered %></span>
+                    </p>
+                    <p><strong>Wants:</strong> 
+                      <span class="text-primary"><%= match.profile.skillWanted %></span>
+                    </p>
+                  </div>
+
+                  <!-- BIO -->
+                  <% if (match.profile.bio) { %>
+                    <p class="text-muted small">
+                      <%= match.profile.bio.substring(0, 100) %>
+                      <%= match.profile.bio.length > 100 ? '...' : '' %>
+                    </p>
+                  <% } %>
+
+                  <!-- EXPERIENCE -->
+                  <% if (match.profile.experience) { %>
+                    <p class="text-muted small">
+                      <strong>Experience:</strong>
+                      <%= match.profile.experience.substring(0, 80) %>
+                    </p>
+                  <% } %>
+
+                  <!-- AVAILABILITY -->
+                  <% if (match.profile.availability) { %>
+                    <p class="text-muted small">
+                      <strong>Availability:</strong>
+                      <%= match.profile.availability %>
+                    </p>
+                  <% } %>
+
+                  <!-- ⭐ RATING -->
+                  <div class="text-warning mb-2">
+                    <% const rounded = Math.round(match.avgRating); %>
+                    <% for(let i=1;i<=5;i++){ %>
+                      <% if(i<=rounded){ %>
+                        <i class="bi bi-star-fill"></i>
+                      <% } else { %>
+                        <i class="bi bi-star"></i>
+                      <% } %>
+                    <% } %>
+                    (<%= match.avgRating.toFixed(1) %>) - 
+                    <%= match.reviewCount %> reviews
+                  </div>
+
+                  <!-- ACTIONS -->
+                  <a href="/profile/<%= match.user._id %>" 
+                     class="btn btn-outline-primary w-100 mb-2">
+                     View Profile
+                  </a>
+
+                  <% if (!match.requestStatus) { %>
+                    <form action="/match/request/<%= match.user._id %>" method="POST">
+                      <button class="btn btn-primary w-100">
+                        <i class="bi bi-send"></i> Send Request
+                      </button>
+                    </form>
+
+                  <% } else if (match.requestStatus === 'sent_pending') { %>
+                    <button class="btn btn-warning w-100" disabled>
+                      ⏳ Request Pending
+                    </button>
+
+                  <% } else if (match.requestStatus === 'sent_accepted') { %>
+                    <a href="/chat?with=<%= match.user._id %>" 
+                       class="btn btn-success w-100">
+                      💬 Open Chat
+                    </a>
+
+                  <% } else if (match.requestStatus === 'sent_rejected') { %>
+                    <button class="btn btn-secondary w-100" disabled>
+                      ❌ Request Rejected
+                    </button>
+
+                  <% } else if (match.requestStatus === 'received_pending') { %>
+                    <div class="d-flex gap-2">
+                      <form action="/match/accept/<%= match.requestId %>" method="POST" class="flex-fill">
+                        <button class="btn btn-success w-100">Accept</button>
+                      </form>
+                      <form action="/match/reject/<%= match.requestId %>" method="POST" class="flex-fill">
+                        <button class="btn btn-danger w-100">Reject</button>
+                      </form>
+                    </div>
+
+                  <% } else if (match.requestStatus === 'received_accepted') { %>
+                    <a href="/chat?with=<%= match.user._id %>" 
+                       class="btn btn-success w-100">
+                      💬 Open Chat
+                    </a>
+                  <% } %>
+
+                </div>
+              </div>
+            </div>
+
+          <% }) %>
+        </div>
+
+      <% } %>
+
+
+      <!-- ================= PARTIAL MATCHES ================= -->
+      <% if (partialMatches.length > 0) { %>
+
+  <h4 class="mt-5 mb-3 text-warning">💡 Partial Matches</h4>
+
+  <div class="row g-4">
+
+    <% partialMatches.forEach(match => { %>  <!-- LOOP START -->
+
+      <div class="col-md-6">
+        <div class="card h-100 shadow-sm border-0">
+
+          <div class="card-body p-4">
+
+            <h5 class="fw-bold"><%= match.user.name %></h5>
+            <small class="text-muted"><%= match.user.email %></small>
+
+            <hr>
+
+            <p><strong>Offers:</strong> <%= match.profile.skillOffered %></p>
+            <p><strong>Wants:</strong> <%= match.profile.skillWanted %></p>
+
+            <!-- ⭐ Rating -->
+            <div class="text-warning mb-2">
+              <% const rounded = Math.round(match.avgRating); %>
+              <% for(let i=1;i<=5;i++){ %>
+                <% if(i<=rounded){ %>
+                  <i class="bi bi-star-fill"></i>
+                <% } else { %>
+                  <i class="bi bi-star"></i>
+                <% } %>
+              <% } %>
+              (<%= match.avgRating.toFixed(1) %>)
+            </div>
+
+            <a href="/profile/<%= match.user._id %>" 
+               class="btn btn-outline-secondary w-100 mb-2">
+               View Profile
+            </a>
+
+            <!-- REQUEST LOGIC -->
+            <% if (!match.requestStatus) { %>
+              <form action="/match/request/<%= match.user._id %>" method="POST">
+                <button class="btn btn-primary w-100">
+                  Send Request
+                </button>
+              </form>
+
+            <% } else if (match.requestStatus === 'sent_pending') { %>
+              <button class="btn btn-warning w-100" disabled>
+                Request Pending
+              </button>
+
+            <% } else if (match.requestStatus === 'sent_accepted') { %>
+              <a href="/chat?with=<%= match.user._id %>" 
+                 class="btn btn-success w-100">
+                 Open Chat
+              </a>
+
+            <% } else if (match.requestStatus === 'received_pending') { %>
+              <div class="d-flex gap-2">
+                <form action="/match/accept/<%= match.requestId %>" method="POST" class="flex-fill">
+                  <button class="btn btn-success w-100">Accept</button>
+                </form>
+                <form action="/match/reject/<%= match.requestId %>" method="POST" class="flex-fill">
+                  <button class="btn btn-danger w-100">Reject</button>
+                </form>
+              </div>
+            <% } %>
+
+          </div>
+
+        </div>
+      </div>
+
+    <% }) %>   <!-- LOOP END -->
+
+  </div>
+
+<% } %>
+
+      <!-- ================= NO MATCH ================= -->
+      <% if (perfectMatches.length === 0 && partialMatches.length === 0) { %>
+
+        <div class="card border-0 shadow-sm text-center p-5">
+          <i class="bi bi-emoji-frown display-1 text-muted mb-3"></i>
+          <h4>No Matches Found</h4>
+          <p class="text-muted">
+            Try updating your profile skills to explore more matches.
+          </p>
+          <a href="/profile/edit" class="btn btn-primary mt-3">
+            Update Profile
+          </a>
+        </div>
+
+      <% } %>
+
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

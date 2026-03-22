@@ -1,0 +1,362 @@
+<%- include('partials/header') %>
+<div class="container-fluid text-center my-4" id="videoContainer">
+  <h2>📹 Video Call & Shared Notes</h2>
+  <p>Room ID: <%= roomId %></p>
+  
+  <div class="row mt-2">
+    <!-- VIDEO COLUMN (Left, 8/12 of screen width) -->
+    <div class="col-md-8">
+      <div class="row">
+        <div class="col-md-6">
+          <h5>Your Video</h5>
+          <video id="myVideo" autoplay muted playsinline class="w-100 border rounded"></video>
+        </div>
+        <div class="col-md-6" id="partnerVideoContainer">
+          <h5>Partner Video</h5>
+          <video id="userVideo" autoplay playsinline class="w-100 border rounded"></video>
+        </div>
+      </div>
+      <div class="mt-4">
+        <button id="muteBtn" onclick="toggleMute()" class="btn btn-secondary">🎤 Mute</button>
+        <button id="cameraBtn" onclick="toggleCamera()" class="btn btn-secondary">📷 Camera</button>
+        <button id="screenShareBtn" onclick="toggleScreenShare()" class="btn btn-info">💻 Share Screen</button>
+        <button onclick="toggleFullScreen()" class="btn btn-warning">🔲 Full Screen</button>
+        <button onclick="leaveCall()" class="btn btn-danger">📞 End Call</button>
+      </div>
+    </div>
+    
+    <!-- NOTES COLUMN  -->
+    <div class="col-md-4">
+      <div class="card h-100 text-start shadow-sm" style="min-height: 400px;">
+        <div class="card-header bg-primary text-white text-center">
+          <strong>📝 Shared Notes</strong>
+        </div>
+        <div class="card-body" id="notesDisplay" style="height: 300px; overflow-y: auto;">
+          <div class="text-muted small text-center mb-2">Notes shared here sync with your partner instantly!</div>
+        </div>
+        <div class="card-footer d-flex align-items-center">
+          <label for="fileInput" class="btn btn-outline-secondary me-2 mb-0" style="cursor: pointer;" title="Attach File">📎</label>
+          <input type="file" id="fileInput" style="display: none;" onchange="sendFile()">
+          <input type="text" id="noteInput" class="form-control me-2" placeholder="Send a note or file...">
+          <button onclick="sendNote()" class="btn btn-primary">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const roomId = "<%= roomId %>";
+const myVideo = document.getElementById("myVideo");
+const userVideo = document.getElementById("userVideo");
+const videoContainer = document.getElementById("videoContainer");
+let localStream;
+let peerConnection;
+let isCreator = false;
+let screenStream;
+let isScreenSharing = false;
+const servers = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    {
+      urls: "turn:openrelay.metered.ca:80",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    },
+    {
+      urls: "turn:openrelay.metered.ca:443",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    }
+  ]
+};
+// ================= 🔥 START CAMERA =================
+async function startCamera() {
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: true
+    });
+    myVideo.srcObject = localStream;
+    console.log("Camera started ✅");
+    socket.emit("join-video", roomId);
+  } catch (err) {
+    console.error("Camera error ❌", err);
+    alert("Camera permission denied or not working");
+  }
+}
+startCamera();
+// ================= HELPER FUNCTIONS =================
+function toggleMute() {
+  if (!localStream) return;
+  const audioTrack = localStream.getAudioTracks()[0];
+  if (audioTrack) {
+    // This entirely stops sending your audio to the other person
+    audioTrack.enabled = !audioTrack.enabled;
+    const btn = document.getElementById("muteBtn");
+    if (audioTrack.enabled) {
+      btn.innerText = "🎤 Mute";
+      btn.classList.replace("btn-danger", "btn-secondary");
+    } else {
+      btn.innerText = "🔇 Unmute";
+      btn.classList.replace("btn-secondary", "btn-danger");
+    }
+    console.log("Audio sent to partner:", audioTrack.enabled);
+  }
+}
+function toggleCamera() {
+  if (!localStream) return;
+  const videoTrack = localStream.getVideoTracks()[0];
+  if (videoTrack) {
+    videoTrack.enabled = !videoTrack.enabled;
+    const btn = document.getElementById("cameraBtn");
+    if (videoTrack.enabled) {
+      btn.innerText = "📷 Camera";
+      btn.classList.replace("btn-danger", "btn-secondary");
+    } else {
+      btn.innerText = "🚫 Camera Off";
+      btn.classList.replace("btn-secondary", "btn-danger");
+    }
+    console.log("Video sent to partner:", videoTrack.enabled);
+  }
+}
+async function toggleScreenShare() {
+  if (!isScreenSharing) {
+    try {
+      screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      const screenTrack = screenStream.getVideoTracks()[0];
+      
+      if (peerConnection) {
+        const sender = peerConnection.getSenders().find(s => s.track.kind === 'video');
+        if (sender) {
+          sender.replaceTrack(screenTrack);
+        }
+      }
+      myVideo.srcObject = screenStream;
+      
+      screenTrack.onended = () => {
+        stopScreenShare();
+      };
+      
+      isScreenSharing = true;
+      document.getElementById('screenShareBtn').innerText = "❌ Stop Sharing";
+      document.getElementById('screenShareBtn').classList.replace("btn-info", "btn-danger");
+    } catch (err) {
+      console.error("Screen share error:", err);
+    }
+  } else {
+    stopScreenShare();
+  }
+}
+function stopScreenShare() {
+  if (!isScreenSharing) return;
+  
+  const videoTrack = localStream.getVideoTracks()[0];
+  if (peerConnection) {
+    const sender = peerConnection.getSenders().find(s => s.track.kind === 'video');
+    if (sender) {
+      sender.replaceTrack(videoTrack);
+    }
+  }
+  myVideo.srcObject = localStream;
+  
+  if (screenStream) {
+    screenStream.getTracks().forEach(track => track.stop());
+  }
+  
+  isScreenSharing = false;
+  document.getElementById('screenShareBtn').innerText = "💻 Share Screen";
+  document.getElementById('screenShareBtn').classList.replace("btn-danger", "btn-info");
+}
+function toggleFullScreen() {
+  const elem = document.getElementById("userVideo");
+  if (!document.fullscreenElement) {
+    if (elem.requestFullscreen) {
+      elem.requestFullscreen();
+    } else if (elem.webkitRequestFullscreen) { /* Safari */
+      elem.webkitRequestFullscreen();
+    } else if (elem.msRequestFullscreen) { /* IE11 */
+      elem.msRequestFullscreen();
+    }
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen();
+    } else if (document.webkitExitFullscreen) { /* Safari */
+      document.webkitExitFullscreen();
+    } else if (document.msExitFullscreen) { /* IE11 */
+      document.msExitFullscreen();
+    }
+  }
+}
+function leaveCall() {
+  if (peerConnection) {
+    peerConnection.close();
+  }
+  if (localStream) {
+    localStream.getTracks().forEach(track => track.stop());
+  }
+  if (screenStream) {
+    screenStream.getTracks().forEach(track => track.stop());
+  }
+  socket.disconnect();
+  window.location.href = '/match'; 
+}
+// ================= CREATE PEER =================
+function createPeer() {
+  if (peerConnection) {
+    peerConnection.close();
+  }
+  
+  peerConnection = new RTCPeerConnection(servers);
+  localStream.getTracks().forEach(track => {
+    peerConnection.addTrack(track, localStream);
+  });
+  peerConnection.ontrack = (event) => {
+    console.log("Remote video received ✅");
+    userVideo.srcObject = event.streams[0];
+  };
+  peerConnection.onicecandidate = (event) => {
+    if (event.candidate) {
+      socket.emit("ice-candidate", {
+        roomId,
+        candidate: event.candidate
+      });
+    }
+  };
+}
+// ================= EVENTS =================
+socket.on("user-count", async (count) => {
+  console.log("Users in room:", count);
+  if (count === 1) {
+    isCreator = true;
+    console.log("I am the creator of the room.");
+  } else if (count === 2) {
+    if (isCreator) {
+      console.log("Second user joined. Starting call as caller...");
+      createPeer();
+      const offer = await peerConnection.createOffer();
+      await peerConnection.setLocalDescription(offer);
+      socket.emit("offer", { roomId, offer });
+    }
+  }
+});
+socket.on("offer", async (offer) => {
+  console.log("Received offer");
+  if (!isCreator) {
+    createPeer();
+    await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
+    const answer = await peerConnection.createAnswer();
+    await peerConnection.setLocalDescription(answer);
+    socket.emit("answer", { roomId, answer });
+  }
+});
+socket.on("answer", async (answer) => {
+  console.log("Received answer");
+  await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+});
+socket.on("ice-candidate", async (candidate) => {
+  try {
+    if (peerConnection) {
+      await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+    }
+  } catch (e) {
+    console.error("ICE error", e);
+  }
+});
+socket.on("room-full", () => {
+  alert("Room is full.");
+  window.location.href = "/match";
+});
+// ================= SHARED NOTES (CHAT) =================
+const noteInput = document.getElementById("noteInput");
+const notesDisplay = document.getElementById("notesDisplay");
+// Allow pressing "Enter" to send notes
+noteInput.addEventListener("keypress", function(event) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    sendNote();
+  }
+});
+function sendNote() {
+  const message = noteInput.value.trim();
+  if (!message) return;
+  
+  // Display the note on own screen immediately
+  notesDisplay.innerHTML += `
+    <div class="mb-2 text-end">
+      <span class="badge bg-primary text-wrap text-start p-2" style="font-size: 14px;">
+        ${message}
+      </span>
+    </div>
+  `;
+  notesDisplay.scrollTop = notesDisplay.scrollHeight;
+  noteInput.value = "";
+  
+  // Emit to server to forward to partner via exactly the room event you requested
+  socket.emit("send-message", { roomId, message });
+}
+// ================= FILE TRANSFER =================
+const fileInput = document.getElementById("fileInput");
+function sendFile() {
+  const file = fileInput.files[0];
+  if (!file) return;
+  // Protect server socket limits (under ~1MB recommended for Base64)
+  if (file.size > 1048576) { 
+    alert("File is too large! Please choose a file tightly under 1MB for this instant transfer demo.");
+    fileInput.value = "";
+    return;
+  }
+  const reader = new FileReader();
+  reader.readAsDataURL(file);
+  reader.onload = function () {
+    const fileData = reader.result;
+    
+    // Render locally as a downloadable link
+    const snippet = `
+      <div class="mb-2 text-end">
+        <span class="badge bg-primary text-wrap text-start p-2" style="font-size: 14px;">
+          📎 <a href="${fileData}" download="${file.name}" class="text-white text-decoration-underline">${file.name}</a>
+        </span>
+      </div>
+    `;
+    notesDisplay.innerHTML += snippet;
+    notesDisplay.scrollTop = notesDisplay.scrollHeight;
+    // Beam securely to partner
+    socket.emit("send-message", { 
+      roomId, 
+      isFile: true, 
+      fileName: file.name, 
+      fileData: fileData 
+    });
+    
+    fileInput.value = "";
+  };
+  
+  reader.onerror = function (err) {
+    console.error("File reading error:", err);
+  };
+}
+socket.on("receive-message", (data) => {
+  if (data.isFile && data.fileData) {
+    notesDisplay.innerHTML += `
+      <div class="mb-2 text-start">
+        <span class="badge bg-secondary text-wrap text-start p-2" style="font-size: 14px;">
+          📎 <a href="${data.fileData}" download="${data.fileName}" class="text-white text-decoration-underline">${data.fileName}</a>
+        </span>
+      </div>
+    `;
+    notesDisplay.scrollTop = notesDisplay.scrollHeight;
+  } else if (data.message) {
+    notesDisplay.innerHTML += `
+      <div class="mb-2 text-start">
+        <span class="badge bg-secondary text-wrap text-start p-2" style="font-size: 14px;">
+          ${data.message}
+        </span>
+      </div>
+    `;
+    notesDisplay.scrollTop = notesDisplay.scrollHeight;
+  }
+});
+</script>
+<%- include('partials/footer') %>

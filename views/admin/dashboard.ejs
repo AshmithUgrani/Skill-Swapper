@@ -1,0 +1,80 @@
+<%- include('../partials/header') %>
+
+<div class="container my-5">
+
+  <h2 class="fw-bold mb-4">📊 Admin Dashboard</h2>
+
+  <!-- OVERVIEW CARDS -->
+  <div class="row text-center mb-5">
+
+    <div class="col-md-3">
+      <div class="card shadow p-4">
+        <h3><%= totalUsers %></h3>
+        <p>Total Users</p>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow p-4">
+        <h3><%= totalProfiles %></h3>
+        <p>Total Profiles</p>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow p-4">
+        <h3><%= totalReviews %></h3>
+        <p>Total Reviews</p>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow p-4">
+        <h3><%= totalRequests %></h3>
+        <p>Total Requests</p>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- TOP OFFERED SKILLS -->
+  <div class="card shadow p-4 mb-4">
+    <h5 class="mb-3">🔥 Top Offered Skills</h5>
+
+    <% if (offeredSkills.length > 0) { %>
+      <ul class="list-group">
+        <% offeredSkills.forEach(skill => { %>
+          <li class="list-group-item d-flex justify-content-between">
+            <strong><%= skill._id %></strong>
+            <span class="badge bg-primary"><%= skill.count %> Users</span>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p>No data available</p>
+    <% } %>
+  </div>
+
+
+  <!-- TOP WANTED SKILLS -->
+  <div class="card shadow p-4">
+    <h5 class="mb-3">📈 Top Wanted Skills</h5>
+
+    <% if (wantedSkills.length > 0) { %>
+      <ul class="list-group">
+        <% wantedSkills.forEach(skill => { %>
+          <li class="list-group-item d-flex justify-content-between">
+            <strong><%= skill._id %></strong>
+            <span class="badge bg-success"><%= skill.count %> Users</span>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p>No data available</p>
+    <% } %>
+  </div>
+
+</div>
+
+<%- include('../partials/footer') %>

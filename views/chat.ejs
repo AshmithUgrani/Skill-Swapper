@@ -1,0 +1,221 @@
+<%- include('partials/header') %>
+
+<div class="container my-5">
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="chat-container">
+        <!-- HEADER -->
+        <div class="chat-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-1">
+                <i class="bi bi-chat-left-dots-fill me-2"></i> Chat with <%= otherUser.name %>
+              </h5>
+              <% if (otherProfile) { %>
+                <small style="opacity: 0.85;">
+                  <strong>Offers:</strong> <%= otherProfile.skillOffered %> |
+                  <strong>Wants:</strong> <%= otherProfile.skillWanted %>
+                </small>
+              <% } %>
+            </div>
+            <div>
+              <button onclick="startVideoCall()" class="btn btn-light btn-sm rounded-pill px-3 shadow-sm" style="font-weight: 500;">
+                <i class="bi bi-camera-video-fill text-primary"></i> <span class="d-none d-md-inline ms-1">Video Call</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- CHAT BODY -->
+        <div class="chat-body" id="chatMessages">
+          
+          <% if (messages.length === 0) { %>
+            <div class="text-center text-muted m-auto" style="opacity: 0.7;">
+              <i class="bi bi-chat-square-heart display-3 d-block mb-3"></i>
+              <p class="fs-5">No messages yet. Say hi! 👋</p>
+            </div>
+          <% } else { %>
+            <% messages.forEach(message => { %>
+              
+              <% if (message.sender._id.toString() === user.id.toString()) { %>
+                <!-- My Message -->
+                <div class="message-wrapper msg-me">
+                  <div class="bubble bubble-me">
+                    <%= message.content %>
+                  </div>
+                  <div class="msg-meta msg-meta-me">
+                    You &bull; <%= new Date(message.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %>
+                  </div>
+                </div>
+              <% } else { %>
+                <!-- Other Message -->
+                <div class="message-wrapper msg-other">
+                  <div class="bubble bubble-other">
+                    <%= message.content %>
+                  </div>
+                  <div class="msg-meta msg-meta-other">
+                    <%= message.sender.name %> &bull; <%= new Date(message.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %>
+                  </div>
+                </div>
+              <% } %>
+              
+            <% }) %>
+          <% } %>
+        </div>
+        <!-- MESSAGE INPUT -->
+        <div class="chat-input-area">
+          <form id="chatForm" class="d-flex align-items-center mb-0">
+            <input type="hidden" id="receiverId" value="<%= otherUser._id %>">
+            
+            <input type="text" id="messageInput" class="form-control chat-input flex-grow-1"
+              placeholder="Aa..." required autocomplete="off">
+            <button type="submit" class="send-btn">
+              <i class="bi bi-send-fill" style="margin-left: -2px; margin-top: 1px;"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="text-center mt-4 mb-3">
+        <a href="/match" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm" style="background: white; border: none;">
+          <i class="bi bi-arrow-left"></i> Back to Matches
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- SOCKET SCRIPT -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const socket = io();
+  const roomId = "<%= [user._id, otherUser._id].sort().join('-') %>";
+  const userName = "<%= user.name %>";
+  // Join the chat room
+  socket.emit("join-chat", roomId);
+  const form = document.getElementById("chatForm");
+  const input = document.getElementById("messageInput");
+  const chatBox = document.getElementById("chatMessages");
+  // Auto-scroll to bottom on load
+  chatBox.scrollTop = chatBox.scrollHeight;
+  // SEND MESSAGE
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const message = input.value.trim();
+    if (!message) return;
+    const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    // INJECT DYNAMIC MY MESSAGE
+    const myMsgHTML = `
+      <div class="message-wrapper msg-me">
+        <div class="bubble bubble-me">
+          ${message}
+        </div>
+        <div class="msg-meta msg-meta-me">
+          You &bull; ${time}
+        </div>
+      </div>
+    `;
+    
+    // Remove blank state logo if it exists
+    const blankState = chatBox.querySelector('.text-muted.m-auto');
+    if (blankState) blankState.remove();
+    chatBox.insertAdjacentHTML("beforeend", myMsgHTML);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    socket.emit("send-message", {
+      roomId,
+      senderName: userName,
+      content: message,
+      time
+    });
+    await fetch("/chat/send", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        receiver: "<%= otherUser._id %>",
+        content: message
+      })
+    });
+    input.value = "";
+  });
+  // RECEIVE MESSAGE
+  socket.on("receive-message", (data) => {
+    // Remove blank state logo if it exists
+    const blankState = chatBox.querySelector('.text-muted.m-auto');
+    if (blankState) blankState.remove();
+    // INJECT DYNAMIC OTHER MESSAGE
+    const otherMsgHTML = `
+      <div class="message-wrapper msg-other">
+        <div class="bubble bubble-other">
+          ${data.content}
+        </div>
+        <div class="msg-meta msg-meta-other">
+          ${data.senderName} &bull; ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+        </div>
+      </div>
+    `;
+    chatBox.insertAdjacentHTML("beforeend", otherMsgHTML);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  });
+  // ================= CALL LOGIC =================
+  window.startVideoCall = function () {
+    socket.emit("call-user", { roomId, callerName: userName });
+  };
+  socket.on("incoming-call", (data) => {
+    document.getElementById("callPopup").style.display = "block";
+    document.getElementById("callerName").innerText = data.callerName;
+  });
+  const userId = "<%= user._id %>";
+  window.acceptCall = function () {
+    socket.emit("call-accepted", {
+      roomId,
+      callerId: userId
+    });
+    window.location.href = `/video/${roomId}`;
+  };
+  window.rejectCall = function () {
+    socket.emit("call-rejected", { roomId });
+    document.getElementById("callPopup").style.display = "none";
+  };
+  socket.on("call-started", () => {
+    window.location.href = `/video/${roomId}`;
+  });
+});
+</script>
+<!--FLOATING CALL UI -->
+<style>
+  @keyframes slideInPopup {
+    from { transform: translateX(50px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes ringPhone {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.2); }
+  }
+</style>
+<div id="callPopup" style="
+  display:none;
+  position:fixed;
+  bottom:30px;
+  right:30px;
+  background:#ffffff;
+  padding:20px;
+  border-radius:14px;
+  box-shadow:0 10px 40px rgba(0,0,0,0.25);
+  border-left: 5px solid #0984e3;
+  z-index: 9999;
+  animation: slideInPopup 0.4s ease-out;
+">
+  
+  <p style="font-size: 1.05rem; margin-bottom: 15px;">
+    <i class="bi bi-telephone-inbound-fill text-success me-2" style="animation: ringPhone 1s infinite alternate;"></i> 
+    Incoming call from <strong id="callerName"></strong>...
+  </p>
+  
+  <div class="d-flex w-100 mt-2 gap-2">
+    <button onclick="acceptCall()" class="btn btn-success flex-grow-1 border-0 shadow-sm" style="border-radius: 8px;">
+      <i class="bi bi-telephone-fill"></i> Accept
+    </button>
+    <button onclick="rejectCall()" class="btn btn-danger flex-grow-1 border-0 shadow-sm" style="border-radius: 8px;">
+      <i class="bi bi-telephone-x-fill"></i> Reject
+    </button>
+  </div>
+</div>
+<%- include('partials/footer') %>

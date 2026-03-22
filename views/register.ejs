@@ -1,0 +1,90 @@
+<%- include('partials/header') %>
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow-lg border-0">
+        <div class="card-body p-5">
+          <h2 class="text-center mb-4 fw-bold">Create Account</h2>
+          <p class="text-center text-muted mb-4">Join SkillSwap and start learning today</p>
+          <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+            <div class="alert alert-danger">
+              <% errors.forEach(error => { %>
+                <div><%= error.msg %></div>
+              <% }) %>
+            </div>
+          <% } %>
+          <form action="/auth/register" method="POST">
+            <div class="mb-3">
+              <label for="name" class="form-label">Full Name</label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                id="name"
+                name="name"
+                value="<%= typeof name !== 'undefined' ? name : '' %>"
+                required
+              >
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label">Email Address</label>
+              <input
+                type="email"
+                class="form-control form-control-lg"
+                id="email"
+                name="email"
+                value="<%= typeof email !== 'undefined' ? email : '' %>"
+                required
+              >
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <div class="input-group">
+                <input
+                  type="password"
+                  class="form-control form-control-lg border-end-0"
+                  id="password"
+                  name="password"
+                  required
+                >
+                <button 
+                  class="btn border border-start-0 bg-white" 
+                  type="button" 
+                  onclick="const pass = document.getElementById('password'); const icon = this.querySelector('i'); if (pass.type === 'password') { pass.type = 'text'; icon.classList.replace('bi-eye-slash', 'bi-eye'); } else { pass.type = 'password'; icon.classList.replace('bi-eye', 'bi-eye-slash'); }"
+                >
+                  <i class="bi bi-eye-slash text-muted" style="font-size: 1.2rem;"></i>
+                </button>
+              </div>
+              <small class="text-muted mt-1 d-block">At least 6 characters</small>
+            </div>
+            <div class="mb-4">
+              <label for="password2" class="form-label">Confirm Password</label>
+              <div class="input-group">
+                <input
+                  type="password"
+                  class="form-control form-control-lg border-end-0"
+                  id="password2"
+                  name="password2"
+                  required
+                >
+                <button 
+                  class="btn border border-start-0 bg-white" 
+                  type="button" 
+                  onclick="const pass = document.getElementById('password2'); const icon = this.querySelector('i'); if (pass.type === 'password') { pass.type = 'text'; icon.classList.replace('bi-eye-slash', 'bi-eye'); } else { pass.type = 'password'; icon.classList.replace('bi-eye', 'bi-eye-slash'); }"
+                >
+                  <i class="bi bi-eye-slash text-muted" style="font-size: 1.2rem;"></i>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+              Register
+            </button>
+          </form>
+          <p class="text-center mb-0">
+            Already have an account? <a href="/auth/login" class="text-decoration-none">Login here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

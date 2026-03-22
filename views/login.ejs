@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow-lg border-0">
+        <div class="card-body p-5">
+          <h2 class="text-center mb-4 fw-bold">Welcome Back</h2>
+          <p class="text-center text-muted mb-4">Login to continue your skill journey</p>
+          <form action="/auth/login" method="POST">
+            <div class="mb-3">
+              <label for="email" class="form-label">Email Address</label>
+              <input
+                type="email"
+                class="form-control form-control-lg"
+                id="email"
+                name="email"
+                required
+                pattern="^[a-zA-Z0-9._%+-]{3,}@gmail\.com$"
+                title="Please enter a valid gmail address"
+              >
+            </div>
+            <div class="mb-4">
+              <label for="password" class="form-label">Password</label>
+              <div class="input-group">
+                <input
+                  type="password"
+                  class="form-control form-control-lg border-end-0"
+                  id="password"
+                  name="password"
+                  required
+                >
+                <button 
+                  class="btn border border-start-0 bg-white" 
+                  type="button" 
+                  onclick="const pass = document.getElementById('password'); const icon = this.querySelector('i'); if (pass.type === 'password') { pass.type = 'text'; icon.classList.replace('bi-eye-slash', 'bi-eye'); } else { pass.type = 'password'; icon.classList.replace('bi-eye', 'bi-eye-slash'); }"
+                >
+                  <i class="bi bi-eye-slash text-muted" style="font-size: 1.2rem;"></i>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+              Login
+            </button>
+          </form>
+          <p class="text-center mb-0">
+            Don't have an account? <a href="/auth/register" class="text-decoration-none">Register here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

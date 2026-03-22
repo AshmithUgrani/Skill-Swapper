@@ -1,0 +1,96 @@
+<%- include('partials/header') %>
+
+  <div class="container my-5">
+    <div class="row">
+      <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-5">
+            <h2 class="mb-4 fw-bold">
+              <%= profile ? 'Edit Profile' : 'Create Profile' %>
+            </h2>
+            <p class="text-muted mb-4">Tell us about your skills and what you want to learn</p>
+
+            <form action="<%= profile ? '/profile/edit' : '/profile/create' %>" method="POST">
+              <div class="mb-4">
+                <label for="skillOffered" class="form-label fw-bold">
+                  <i class="bi bi-gift-fill text-success"></i> Skill You Can Offer
+                </label>
+                <input type="text" class="form-control form-control-lg" id="skillOffered" name="skillOffered"
+                  value="<%= profile ? profile.skillOffered : '' %>"
+                  placeholder="e.g., Python Programming, Guitar Lessons, Spanish" >
+                <small class="text-muted">What skill can you teach others?</small>
+              </div>
+
+              <div class="mb-4">
+                <label for="skillWanted" class="form-label fw-bold">
+                  <i class="bi bi-search text-primary"></i> Skill You Want to Learn
+                </label>
+                <input type="text" class="form-control form-control-lg" id="skillWanted" name="skillWanted"
+                  value="<%= profile ? profile.skillWanted : '' %>"
+                  placeholder="e.g., Java Programming, Piano Lessons, French" required>
+                <small class="text-muted">What skill do you want to learn?</small>
+              </div>
+
+              <div class="mb-4">
+                <label for="bio" class="form-label fw-bold">
+                  <i class="bi bi-person-circle"></i> About You
+                </label>
+                <textarea class="form-control" id="bio" name="bio" rows="4"
+                  placeholder="Tell us a bit about yourself..."><%= profile ? profile.bio : '' %></textarea>
+              </div>
+
+              <div class="mb-4">
+                <label for="experience" class="form-label fw-bold">
+                  <i class="bi bi-briefcase-fill"></i> Your Experience
+                </label>
+                <textarea class="form-control" id="experience" name="experience" rows="3"
+                  placeholder="Describe your experience with the skill you're offering..."><%= profile ? profile.experience : '' %></textarea>
+              </div>
+
+              <div class="mb-4">
+                <label for="availability" class="form-label fw-bold">
+                  <i class="bi bi-calendar-check"></i> Your Availability
+                </label>
+                <input type="text" class="form-control" id="availability" name="availability"
+                  value="<%= profile ? profile.availability : '' %>" placeholder="e.g., Weekends, Evenings, Flexible">
+              </div>
+              <!-- Learning & Mentor Options -->
+              <div class="mb-4 mt-3">
+
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="learningMode" name="learningMode" <%=profile &&
+                    profile.learningMode ? 'checked' : '' %>>
+
+                  <label class="form-check-label" for="learningMode">
+                    🌱 I am currently learning (Beginner Mode)
+                  </label>
+                </div>
+
+                <div class="form-check mt-2">
+                  <input class="form-check-input" type="checkbox" id="mentorAvailable" name="mentorAvailable" <%=profile
+                    && profile.mentorAvailable ? 'checked' : '' %>>
+
+                  <label class="form-check-label" for="mentorAvailable">
+                    🎓 I am available as a Mentor
+                  </label>
+                </div>
+
+              </div>
+
+              <div class="d-flex gap-3">
+                <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                  <i class="bi bi-check-circle"></i>
+                  <%= profile ? 'Update Profile' : 'Create Profile' %>
+                </button>
+                <% if (profile) { %>
+                  <a href="/profile" class="btn btn-secondary btn-lg">Cancel</a>
+                  <% } %>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%- include('partials/footer') %>

@@ -1,0 +1,137 @@
+<%- include('partials/header') %>
+
+<div class="hero-section">
+  <div class="container">
+    <div class="row align-items-center min-vh-75">
+      <div class="col-lg-6">
+        <h1 class="display-3 fw-bold mb-4 text-white">Exchange Skills, Grow Together</h1>
+        <p class="lead mb-4 text-white-50">Connect with people who have the skills you want to learn and share what you know best. No payment needed, just pure skill exchange.</p>
+        <div class="d-flex gap-3">
+          <% if (user) { %>
+            <a href="/profile" class="btn btn-light btn-lg px-4">My Profile</a>
+            <a href="/match" class="btn btn-outline-light btn-lg px-4">Find Matches</a>
+          <% } else { %>
+            <a href="/auth/register" class="btn btn-light btn-lg px-4">Get Started</a>
+            <a href="/auth/login" class="btn btn-outline-light btn-lg px-4">Login</a>
+          <% } %>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center">
+        <div class="hero-illustration">
+          <i class="bi bi-people-fill display-1 text-white"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="py-5 bg-light">
+  <div class="container">
+    <h2 class="text-center mb-5 fw-bold">How It Works</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+          <div class="card-body">
+            <div class="feature-icon bg-primary bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="bi bi-person-plus-fill fs-4"></i>
+            </div>
+            <h5 class="card-title fw-bold">1. Create Your Profile</h5>
+            <p class="card-text text-muted">Sign up and tell us what skill you can offer and what skill you want to learn.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+          <div class="card-body">
+            <div class="feature-icon bg-success bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="bi bi-search-heart fs-4"></i>
+            </div>
+            <h5 class="card-title fw-bold">2. Find Perfect Matches</h5>
+            <p class="card-text text-muted">Our smart algorithm matches you with users who want to learn what you offer and offer what you want.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+          <div class="card-body">
+            <div class="feature-icon bg-info bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="bi bi-chat-dots-fill fs-4"></i>
+            </div>
+            <h5 class="card-title fw-bold">3. Connect & Learn</h5>
+            <p class="card-text text-muted">Send requests, accept matches, and start exchanging knowledge through chat and video calls.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <h2 class="text-center mb-5 fw-bold">Popular Skill Exchanges</h2>
+    <div class="row g-3">
+      <div class="col-md-3 col-sm-6">
+        <div class="skill-badge p-3 bg-primary bg-opacity-10 rounded text-center">
+          <i class="bi bi-code-slash fs-3 text-primary d-block mb-2"></i>
+          <span class="fw-semibold">Programming</span>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="skill-badge p-3 bg-success bg-opacity-10 rounded text-center">
+          <i class="bi bi-palette fs-3 text-success d-block mb-2"></i>
+          <span class="fw-semibold">Design</span>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="skill-badge p-3 bg-warning bg-opacity-10 rounded text-center">
+          <i class="bi bi-translate fs-3 text-warning d-block mb-2"></i>
+          <span class="fw-semibold">Languages</span>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="skill-badge p-3 bg-info bg-opacity-10 rounded text-center">
+          <i class="bi bi-camera-fill fs-3 text-info d-block mb-2"></i>
+          <span class="fw-semibold">Photography</span>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="skill-badge p-3 bg-danger bg-opacity-10 rounded text-center">
+          <i class="bi bi-music-note-beamed fs-3 text-danger d-block mb-2"></i>
+          <span class="fw-semibold">Music</span>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="skill-badge p-3 bg-secondary bg-opacity-10 rounded text-center">
+          <i class="bi bi-graph-up fs-3 text-secondary d-block mb-2"></i>
+          <span class="fw-semibold">Marketing</span>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="skill-badge p-3 bg-primary bg-opacity-10 rounded text-center">
+          <i class="bi bi-pencil-square fs-3 text-primary d-block mb-2"></i>
+          <span class="fw-semibold">Writing</span>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="skill-badge p-3 bg-success bg-opacity-10 rounded text-center">
+          <i class="bi bi-heart-pulse fs-3 text-success d-block mb-2"></i>
+          <span class="fw-semibold">Fitness</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-primary text-white">
+  <div class="container text-center">
+    <h2 class="mb-4 fw-bold">Ready to Start Your Skill Journey?</h2>
+    <p class="lead mb-4">Join thousands of learners exchanging skills worldwide</p>
+    <% if (!user) { %>
+      <a href="/auth/register" class="btn btn-light btn-lg px-5">Join Now</a>
+    <% } else { %>
+      <a href="/match" class="btn btn-light btn-lg px-5">Find Matches</a>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
